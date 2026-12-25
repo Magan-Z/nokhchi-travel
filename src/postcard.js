@@ -1,0 +1,23 @@
+import { A } from './core.js'; import { mark } from './icons.js';
+const cache = {}; const load = src => cache[src] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const svgImg = () => { const s = mark().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" ').replace('</svg>', '<style>.m-ridge{fill:#cfe0ea}.m-snow{fill:#fff}.m-tower{fill:#ffcf70}.m-win{fill:#0a1b33}.m-star{stroke:#f47a1f;stroke-width:2.6;stroke-linecap:round;fill:none}</style></svg>'); return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)); };
+let seq = 0;
+export async function drawCard(cv, c) {
+  const id = cv.__s = ++seq, x = cv.getContext('2d'), W = 1500, H = 1050; const [im, mk] = await Promise.all([load(A[c.photo]), svgImg(), document.fonts.load('90px "Yeseva One"', 'Ч'), document.fonts.load('60px "Marck Script"', 'Ч'), document.fonts.load('30px "Golos Text"', 'Ч')]); if (cv.__s !== id) return;
+  x.fillStyle = '#f7fafc'; x.fillRect(0, 0, W, H); const m = 34, B = 74, iw = W - m * 2, ih = H - m * 2 - B; x.save(); x.beginPath(); x.roundRect(m, m, iw, ih, 18); x.clip();
+  const k = Math.max(iw / im.width, ih / im.height); x.drawImage(im, m + (iw - im.width * k) / 2, m + (ih - im.height * k) / 2, im.width * k, im.height * k);
+  let g = x.createLinearGradient(0, m, 0, m + ih); g.addColorStop(0, 'rgba(10,27,51,.62)'); g.addColorStop(.34, 'rgba(10,27,51,.08)'); g.addColorStop(.5, 'rgba(10,27,51,.12)'); g.addColorStop(1, 'rgba(8,20,40,.9)'); x.fillStyle = g; x.fillRect(m, m, iw, ih);
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 150; i++) { const al = .25 + rnd() * .7, sx = rnd(), sy = rnd(); x.globalAlpha = al * Math.min(1, Math.max(0, (.64 - sy) / .16)); x.fillStyle = '#fff'; x.beginPath(); x.arc(m + sx * iw, m + sy * ih, 1 + rnd() * 4.4, 0, 7); x.fill(); } x.globalAlpha = 1;
+  // гирлянда
+  const n = 5, sw = iw / n, C = ['#ffcf70', '#f47a1f', '#e5484d', '#7fd8ff', '#7fe0a8']; x.lineWidth = 3; x.strokeStyle = '#0a1b33'; x.beginPath(); x.moveTo(m, m + 14); for (let i = 0; i < n; i++) x.quadraticCurveTo(m + sw * (i + .5), m + 84, m + sw * (i + 1), m + 14); x.stroke();
+  for (let i = 0; i < n * 4; i++) { const t = (i % 4 + .5) / 4, bx = m + sw * (Math.floor(i / 4) + t), by = m + 14 + 2 * t * (1 - t) * 70, col = C[i % 5]; const gl = x.createRadialGradient(bx, by + 18, 0, bx, by + 18, 46); gl.addColorStop(0, col + 'cc'); gl.addColorStop(1, col + '00'); x.fillStyle = gl; x.fillRect(bx - 46, by - 28, 92, 92); x.fillStyle = '#23364f'; x.fillRect(bx - 5, by - 2, 10, 10); x.fillStyle = col; x.beginPath(); x.ellipse(bx, by + 21, 9.500, 14, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(bx - 3, by + 17, 2.500, 5, .2, 0, 7); x.fill(); }
+  // текст
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; let fs = 122; do { x.font = `${fs}px "Yeseva One"`; fs -= 4; } while (x.measureText(c.title).width > iw - 120 && fs > 50);
+  x.font = '50px "Marck Script"'; const lines = []; let l = ''; for (const wd of (c.text || '').split(/\s+/).filter(Boolean)) { const t = l ? l + ' ' + wd : wd; if (x.measureText(t).width > iw - 380 && l) { lines.push(l); l = wd; } else l = t; } if (l) lines.push(l); const L = lines.slice(0, 3);
+  const bot = m + ih - 52, th = L.length * 58; x.fillStyle = '#ffe3ad'; L.forEach((t, i) => x.fillText(t, m + 56, bot - th + (i + 1) * 58 - 10)); x.fillStyle = '#fff'; x.font = `${fs + 4}px "Yeseva One"`; x.fillText(c.title, m + 52, bot - th - 34);
+  if (c.from) { x.font = '44px "Marck Script"'; x.textAlign = 'right'; x.fillText(c.from, m + iw - 52, bot - 10); x.textAlign = 'left'; } x.restore();
+  // нижняя кайма: истанг
+  const y0 = H - m - B + 20; x.save(); x.beginPath(); x.roundRect(m, y0, iw - 430, B - 14, 10); x.clip(); x.fillStyle = '#a92b2b'; x.fillRect(m, y0, iw, B); x.strokeStyle = '#ffcf70'; x.lineWidth = 6.500; x.lineCap = 'round';
+  for (let i = m - 20; i < W; i += 112) { x.save(); x.translate(i, y0 + 1); x.scale(2, 1.95); x.lineWidth = 3.400; x.stroke(new Path2D('M28 32V15C28 7 21 3 15.500 5.500S9 16 14.500 17.500s8-4.500 4-8M28 32V15c0-8 7-12 12.500-9.500S47 16 41.500 17.500s-8-4.500-4-8M0 32V20')); x.fillStyle = '#14473c'; x.fill(new Path2D('m0 3 6 9-6 9-6-9z')); x.restore(); } x.restore();
+  x.drawImage(mk, W - m - 400, y0 - 8, 76, 76); x.fillStyle = '#0a1b33'; x.font = '35px "Yeseva One"'; x.fillText('NOKHCHI TRAVEL', W - m - 316, y0 + 28); x.font = '500 21px "Golos Text"'; x.fillStyle = '#4d6480'; x.fillText('Чечня без границ, ' + c.year, W - m - 315, y0 + 56);
+}
