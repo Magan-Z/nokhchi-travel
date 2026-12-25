@@ -2,7 +2,7 @@
 import geo from './assets/geo.json'; import { data, byId, categories, groups } from './data.js';
 export { geo };
 export const A = {};
-for (const [k, [m, b]] of Object.entries(window.__A || {})) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); A[k] = URL.createObjectURL(new Blob([u], { type: m })); }
+for (const [k, v] of Object.entries(window.__A || {})) { if (typeof v === 'string') { A[k] = v; continue; } const [m, b] = v, s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); A[k] = URL.createObjectURL(new Blob([u], { type: m })); }
 delete window.__A;
 export const get = (k, d) => { try { return JSON.parse(localStorage.getItem('nt-' + k)) ?? d; } catch { return d; } };
 export const set = (k, v) => { try { localStorage.setItem('nt-' + k, JSON.stringify(v)); } catch { /* хранилище недоступно */ } };

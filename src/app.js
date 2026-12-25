@@ -1,7 +1,8 @@
 import { A, S, calculate, compute, customPlan, esc, geo, get, groupName, hours, loadWeather, money, osmPlace, plural, set, tour, wx, yandexPlace } from './core.js';
 import { byId, catTone, data, holidayPlans } from './data.js';
 import * as P from './pages.js'; import { act, band, btn, card, flake, heart, icon, mark, medal, price, strand, wxTag, wxText } from './ui.js';
-import { createMap } from './map3d.js'; import { drawCard } from './postcard.js';
+import { drawCard } from './postcard.js';
+const createMap = async (...a) => (await import('./map3d.js')).createMap(...a); // Three.js грузится, только когда нужна карта
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches; let decor = get('decor', !reduced), dark = get('dark', false), map = null, mapEl = null, trail = null;
